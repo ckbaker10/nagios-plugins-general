@@ -39,7 +39,7 @@ case "$ID" in
             dnf config-manager --set-enabled powertools
         for attempt in 1 2 3; do
             if dnf -y -q upgrade >/dev/null &&
-                dnf -y -q install git m4 gettext gettext-devel automake autoconf gcc make \
+                dnf -y -q install git m4 gettext gettext-devel automake autoconf gcc make patch \
                     openssl-devel perl perl-devel tar gzip procps-ng iputils bind-utils which openssh-clients \
                     net-snmp-utils fping libpq-devel libdbi-devel openldap-devel \
                     mariadb-connector-c-devel >/dev/null; then
@@ -53,7 +53,7 @@ case "$ID" in
     opensuse-leap|sles)
         # Apply available vendor fixes to packages inherited from the base image.
         zypper -q -n update >/dev/null
-        zypper -q -n install git m4 gettext-tools automake autoconf gcc make \
+        zypper -q -n install git m4 gettext-tools automake autoconf gcc make patch \
             libopenssl-devel perl tar gzip procps iputils bind-utils which openssh-clients \
             net-snmp fping postgresql-devel libdbi-devel libmariadb-devel >/dev/null
         # Leap/SLES 16 moved uptime (used by check_load) to coreutils-systemd
@@ -68,7 +68,7 @@ case "$ID" in
         export DEBIAN_FRONTEND=noninteractive
         apt-get -qq update
         apt-get -qq upgrade -y >/dev/null
-        apt-get -qq install -y git m4 gettext autopoint automake autoconf gcc make \
+        apt-get -qq install -y git m4 gettext autopoint automake autoconf gcc make patch \
             libssl-dev perl libperl-dev procps iputils-ping bind9-dnsutils openssh-client \
             snmp fping libpq-dev libdbi-dev libldap-dev default-libmysqlclient-dev \
             >/dev/null
@@ -81,6 +81,8 @@ esac
 
 git -c advice.detachedHead=false clone -q --depth 1 --branch "$TAG" "$REPO" /src
 cd /src
+fix=/patches/check-icmp-target-limit.patch
+patch --batch --fuzz=0 --forward -p1 < "$fix"
 ./tools/setup >/dev/null
 # check_radius needs freeradius-client, which only SUSE still ships; disabled
 # so that all targets contain the same plugins
@@ -95,6 +97,9 @@ tag=$TAG
 commit=$(git rev-parse HEAD)
 build_os=$PRETTY_NAME
 prefix=$PREFIX
+patch=check-icmp-target-limit.patch
+patch_sha256=$(sha256sum "$fix" | cut -d ' ' -f 1)
+patch_status=applied
 EOF
 
 # Packages owning the shared libraries the plugins link against

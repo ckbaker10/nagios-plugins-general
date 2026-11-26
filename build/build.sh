@@ -97,6 +97,7 @@ build_one() {
     rm -rf "$DIST_DIR/$name.tar.gz" "$DIST_DIR/$name.tar.gz.sha256" "$DIST_DIR/$name.stage"
     if "$RUNTIME" run --rm --platform "$platform" \
         -v "$SCRIPT_DIR/container-build.sh:/build.sh:ro,Z" \
+        -v "$SCRIPT_DIR/patches:/patches:ro,Z" \
         -v "$DIST_DIR:/dist:Z" \
         -e REPO="$NAGIOS_PLUGINS_REPO" \
         -e TAG="$NAGIOS_PLUGINS_TAG" \

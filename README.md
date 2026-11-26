@@ -71,6 +71,14 @@ Build containers apply available vendor package updates before installing the
 compiler and dependencies. This updates the isolated build environment; it
 does not update deployed hosts. Keep their runtime libraries patched separately.
 
+The build also carries the upstream
+[check_icmp target-limit fix](https://github.com/nagios-plugins/nagios-plugins/commit/1d2f0d3278dd9fa139371726908ca0ff1dda393f)
+on top of release-2.5. It rejects more than 65,535 targets before the 16-bit
+counter can wrap. BUILDINFO records the applied patch hash. Patch application
+fails on unexpected source changes; review and remove the backport when a
+future upstream release includes the fix. Publishing this changed package requires a new build revision;
+existing release assets must remain unchanged.
+
 SUSE builds do not supply the Perl `Crypt::X509` module required by
 `check_ssl_validity`. That check needs the module installed separately before
 use; its presence in the tarball alone does not establish runtime support.
