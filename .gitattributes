@@ -1,0 +1,2 @@
+# Unified patches require a leading context marker on otherwise blank lines.
+build/patches/*.patch -whitespace
