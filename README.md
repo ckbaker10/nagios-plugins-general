@@ -67,6 +67,14 @@ a Raspbian root filesystem created by `build/raspios-image.sh`. Each tarball
 contains `BUILDINFO` (tag, commit, build OS) and `RUNTIME-PACKAGES` and gets a
 `.sha256` file next to it.
 
+Build containers apply available vendor package updates before installing the
+compiler and dependencies. This updates the isolated build environment; it
+does not update deployed hosts. Keep their runtime libraries patched separately.
+
+SUSE builds do not supply the Perl `Crypt::X509` module required by
+`check_ssl_validity`. That check needs the module installed separately before
+use; its presence in the tarball alone does not establish runtime support.
+
 Publish the tarballs as a GitHub release (requires `gh auth login`), see
 [docs/VERSIONING.md](docs/VERSIONING.md):
 

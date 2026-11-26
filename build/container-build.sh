@@ -51,6 +51,8 @@ case "$ID" in
         done
         ;;
     opensuse-leap|sles)
+        # Apply available vendor fixes to packages inherited from the base image.
+        zypper -q -n update >/dev/null
         zypper -q -n install git m4 gettext-tools automake autoconf gcc make \
             libopenssl-devel perl tar gzip procps iputils bind-utils which openssh-clients \
             net-snmp fping postgresql-devel libdbi-devel libmariadb-devel >/dev/null
@@ -65,6 +67,7 @@ case "$ID" in
     ubuntu|debian|raspbian)
         export DEBIAN_FRONTEND=noninteractive
         apt-get -qq update
+        apt-get -qq upgrade -y >/dev/null
         apt-get -qq install -y git m4 gettext autopoint automake autoconf gcc make \
             libssl-dev perl libperl-dev procps iputils-ping bind9-dnsutils openssh-client \
             snmp fping libpq-dev libdbi-dev libldap-dev default-libmysqlclient-dev \
